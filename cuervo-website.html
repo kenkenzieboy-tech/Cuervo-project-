@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUERVO - Nomor Virtual Indonesia Murah & Cepat</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card-hover:hover {
+            border-color: #2563eb;
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.2);
+        }
+
+        .floating-btn {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .spinner {
+            border: 3px solid rgba(37, 99, 235, 0.2);
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .dark input:focus, .dark select:focus, .dark textarea:focus {
+            background-color: #1f2937;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function CuervoApp() {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [isDarkMode, setIsDarkMode] = useState(false);
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [user, setUser] = useState(null);
+            const [isAdmin, setIsAdmin] = useState(false);
+            const [showPassword, setShowPassword] = useState(false);
+            const [formData, setFormData] = useState({ email: '', password: '', confirmPassword: '', fullName: '' });
+            const [userBalance, setUserBalance] = useState(0);
+            const [transactions, setTransactions] = useState([]);
+            const [currentAdminTab, setCurrentAdminTab] = useState('overview');
+            const [products] = useState([
+                { id: 1, country: '🇮🇩 Indonesia', price: 4000, stock: 150, status: 'Aktif' },
+                { id: 2, country: '🇮🇩 Indonesia Premium', price: 5000, stock: 100, status: 'Aktif' },
+                { id: 3, country: '🇮🇩 Indonesia Pro', price: 7500, stock: 80, status: 'Aktif' },
+            ]);
+            const [allUsers] = useState([
+                { id: 1, name: 'Andi Wijaya', email: 'andi@example.com', balance: 50000, joinDate: '2025-01-15' },
+                { id: 2, name: 'Budi Santoso', email: 'budi@example.com', balance: 100000, joinDate: '2025-02-20' },
+                { id: 3, name: 'Citra Dewi', email: 'citra@example.com', balance: 25000, joinDate: '2025-03-05' },
+            ]);
+            const [deposits, setDeposits] = useState([]);
+
+            useEffect(() => {
+                document.body.className = isDarkMode ? 'bg-gray-950 text-white' : 'bg-white text-gray-900';
+            }, [isDarkMode]);
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (formData.email === 'admin@cuervo.com' && formData.password === 'admin123') {
+                    setUser({ name: 'Admin', email: formData.email });
+                    setIsAdmin(true);
+                    setCurrentPage('admin-dashboard');
+                } else if (formData.email && formData.password) {
+                    setUser({ name: formData.email.split('@')[0].toUpperCase(), email: formData.email });
+                    setIsAdmin(false);
+                    setCurrentPage('dashboard');
+                } else {
+                    alert('❌ Email atau password tidak valid');
+                }
+                setFormData({ email: '', password: '', confirmPassword: '', fullName: '' });
+            };
+
+            const handleRegister = (e) => {
+                e.preventDefault();
+                if (formData.email && formData.password && formData.fullName && formData.password === formData.confirmPassword) {
+                    setUser({ name: formData.fullName, email: formData.email });
+                    setIsAdmin(false);
+                    setCurrentPage('dashboard');
+                    setFormData({ email: '', password: '', confirmPassword: '', fullName: '' });
+                } else {
+                    alert('❌ Password tidak cocok atau data tidak lengkap');
+                }
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                setIsAdmin(false);
+                setCurrentPage('home');
+                setUserBalance(0);
+                setTransactions([]);
+            };
+
+            const handleBuyNokos = (productId, price) => {
+                if (userBalance >= price) {
+                    const newBalance = userBalance - price;
+                    setUserBalance(newBalance);
+                    setTransactions([...transactions, {
+                        id: transactions.length + 1,
+                        date: new Date().toLocaleDateString('id-ID'),
+                        type: 'Pembelian Nokos',
+                        amount: -price,
+                        status: 'Berhasil'
+                    }]);
+                    alert(`✅ Berhasil membeli nomor virtual! Saldo berkurang Rp${price.toLocaleString('id-ID')}`);
+                } else {
+                    alert('❌ Saldo tidak cukup. Silakan lakukan deposit terlebih dahulu.');
+                }
+            };
+
+            const handleDeposit = (e) => {
+                e.preventDefault();
+                const amount = parseInt(e.target.amount.value);
+                if (amount >= 10000) {
+                    setUserBalance(userBalance + amount);
+                    setDeposits([...deposits, {
+                        id: deposits.length + 1,
+                        date: new Date().toLocaleDateString('id-ID'),
+                        amount: amount,
+                        method: e.target.method.value,
+                        status: 'Pending'
+                    }]);
+                    alert(`✅ Deposit Rp${amount.toLocaleString('id-ID')} berhasil diproses. Tunggu konfirmasi dari CS.`);
+                    e.target.reset();
+                } else {
+                    alert('❌ Minimal deposit Rp10.000');
+                }
+            };
+
+            const bgClass = isDarkMode ? 'bg-gray-950' : 'bg-white';
+            const cardClass = isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200';
+            const inputClass = isDarkMode 
+                ? 'bg-gray-800 border-gray-700 text-white' 
+                : 'bg-gray-50 border-gray-300 text-gray-900';
+
+            return (
+                <div className={`min-h-screen ${bgClass} transition-colors duration-300`}>
+                    {/* Header */}
+                    <header className={`${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'} border-b sticky top-0 z-40 backdrop-blur-sm bg-opacity-95`}>
+                        <nav className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                            <div className="flex items-center gap-2 cursor-pointer" onClick={() => { setCurrentPage('home'); setIsMenuOpen(false); }}>
+                                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center font-bold text-white text-lg">C</div>
+                                <span className="font-bold text-xl hidden sm:inline">CUERVO</span>
+                            </div>
+
+                            <div className="hidden md:flex items-center gap-8">
+                                {user && (
+                                    <>
+                                        <button onClick={() => setCurrentPage('dashboard')} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Dashboard</button>
+                                        <button onClick={() => setCurrentPage('products')} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Produk</button>
+                                        {isAdmin && <button onClick={() => setCurrentPage('admin-dashboard')} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Admin Panel</button>}
+                                        <button onClick={() => setCurrentPage('help')} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Bantuan</button>
+                                    </>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                {user && <span className="text-sm font-semibold hidden sm:inline">{user.name}</span>}
+                                <button onClick={() => setIsDarkMode(!isDarkMode)} className={`p-2 rounded-lg ${isDarkMode ? 'bg-gray-800' : 'bg-gray-100'} hover:bg-opacity-75 transition-all`}>
+                                    {isDarkMode ? <i className="fas fa-sun text-yellow-400"></i> : <i className="fas fa-moon"></i>}
+                                </button>
+                                {user && <button onClick={handleLogout} className="p-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-all"><i className="fas fa-sign-out-alt"></i></button>}
+                                <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800">
+                                    {isMenuOpen ? <i className="fas fa-times text-xl"></i> : <i className="fas fa-bars text-xl"></i>}
+                                </button>
+                            </div>
+                        </nav>
+
+                        {isMenuOpen && (
+                            <div className={`md:hidden ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'} border-t p-4 space-y-3`}>
+                                {user ? (
+                                    <>
+                                        <button onClick={() => { setCurrentPage('dashboard'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Dashboard</button>
+                                        <button onClick={() => { setCurrentPage('products'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Produk</button>
+                                        {isAdmin && <button onClick={() => { setCurrentPage('admin-dashboard'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Admin Panel</button>}
+                                        <button onClick={() => { setCurrentPage('help'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Bantuan</button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button onClick={() => { setCurrentPage('login'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Login</button>
+                                        <button onClick={() => { setCurrentPage('register'); setIsMenuOpen(false); }} className="block w-full text-left p-2 hover:bg-blue-600 hover:text-white rounded transition-colors">Daftar</button>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 py-8">
+
+                        {/* HOME PAGE */}
+                        {currentPage === 'home' && !user && (
+                            <div className="space-y-12">
+                                {/* Hero Section */}
+                                <section className="relative py-20 overflow-hidden">
+                                    <div className={`absolute inset-0 ${isDarkMode ? 'bg-gradient-to-br from-blue-600/5 to-blue-900/5' : 'bg-gradient-to-br from-blue-600/10 to-blue-900/10'} rounded-3xl blur-3xl`} />
+                                    <div className="relative z-10 text-center space-y-6">
+                                        <h1 className="text-5xl md:text-6xl font-bold gradient-text">
+                                            Layanan Nomor Virtual Indonesia
+                                        </h1>
+                                        <p className={`text-xl md:text-2xl ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} max-w-2xl mx-auto`}>
+                                            Murah, Cepat, dan Aman untuk Kebutuhan Legal Anda
+                                        </p>
+                                        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+                                            <button onClick={() => setCurrentPage('login')} className="gradient-btn px-8 py-4 rounded-lg font-semibold text-lg text-white">
+                                                <i className="fas fa-shopping-cart mr-2"></i>Beli Nokos
+                                            </button>
+                                            <button onClick={() => setCurrentPage('register')} className={`px-8 py-4 rounded-lg font-semibold text-lg border-2 ${isDarkMode ? 'border-blue-600 text-blue-400 hover:bg-blue-600/20' : 'border-blue-600 text-blue-600 hover:bg-blue-50'} transition-all`}>
+                                                <i className="fas fa-credit-card mr-2"></i>Deposit Saldo
+                                            </button>
+                                            <a href="https://wa.me/6285133798206" target="_blank" rel="noopener noreferrer" className={`px-8 py-4 rounded-lg font-semibold text-lg border-2 ${isDarkMode ? 'border-green-600 text-green-400 hover:bg-green-600/20' : 'border-green-600 text-green-600 hover:bg-green-50'} transition-all`}>
+                                                <i className="fas fa-comments mr-2"></i>Hubungi CS
+                                            </a>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Features */}
+                                <section className="grid md:grid-cols-3 gap-6 py-12">
+                                    {[
+                                        { icon: 'fa-bolt', title: 'Cepat & Mudah', desc: 'Proses instant, langsung dapat nomor virtual' },
+                                        { icon: 'fa-shield', title: 'Aman & Legal', desc: 'Sesuai kebijakan platform, 100% aman' },
+                                        { icon: 'fa-credit-card', title: 'Harga Terjangkau', desc: 'Mulai dari Rp4.000 saja' }
+                                    ].map((feat, i) => (
+                                        <div key={i} className={`card-hover ${cardClass} p-6 rounded-2xl border-2`}>
+                                            <div className="text-blue-600 text-3xl mb-4"><i className={`fas ${feat.icon}`}></i></div>
+                                            <h3 className="font-bold text-lg mb-2">{feat.title}</h3>
+                                            <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>{feat.desc}</p>
+                                        </div>
+                                    ))}
+                                </section>
+
+                                {/* Pricing */}
+                                <section className="py-12">
+                                    <h2 className="text-3xl font-bold text-center mb-8">Harga Produk</h2>
+                                    <div className="grid md:grid-cols-3 gap-8">
+                                        {products.map((prod) => (
+                                            <div key={prod.id} className={`card-hover ${cardClass} p-6 rounded-2xl border-2`}>
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <span className="text-2xl font-bold">{prod.country}</span>
+                                                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${prod.status === 'Aktif' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>{prod.status}</span>
+                                                </div>
+                                                <div className="mb-4">
+                                                    <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'} >Harga</p>
+                                                    <p className="text-3xl font-bold text-blue-600">Rp{prod.price.toLocaleString('id-ID')}</p>
+                                                </div>
+                                                <div className={`mb-6 p-3 ${isDarkMode ? 'bg-blue-900/30' : 'bg-blue-50'} rounded-lg`}>
+                                                    <p className="text-sm"><i className="fas fa-box mr-2 text-blue-600"></i>Stok: <span className="font-bold">{prod.stock}</span></p>
+                                                </div>
+                                                <button onClick={() => setCurrentPage('login')} className="w-full gradient-btn py-3 rounded-lg font-semibold text-white transition-all">
+                                                    Beli Sekarang
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* Testimonial */}
+                                <section className="py-12">
+                                    <h2 className="text-3xl font-bold text-center mb-8">Testimoni Pelanggan</h2>
+                                    <div className="grid md:grid-cols-2 gap-6">
+                                        {[
+                                            { name: 'Andi Wijaya', rating: 5, text: '⭐⭐⭐⭐⭐ Layanan terbaik! Nomor virtual langsung aktif, CS responsif 24/7' },
+                                            { name: 'Siti Nurhaliza', rating: 5, text: '⭐⭐⭐⭐⭐ Harga murah, proses cepat, dan aman. Sangat recommended!' }
+                                        ].map((test, i) => (
+                                            <div key={i} className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                                <p className={isDarkMode ? 'text-gray-300' : 'text-gray-700'}>{test.text}</p>
+                                                <p className="font-bold mt-4">{test.name}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* CTA Footer */}
+                                <section className="py-12 text-center space-y-6">
+                                    <h2 className="text-3xl font-bold">Siap Memulai?</h2>
+                                    <p className={`text-lg ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Daftar sekarang dan dapatkan nomor virtual Indonesia resmi</p>
+                                    <button onClick={() => setCurrentPage('register')} className="gradient-btn px-12 py-4 rounded-lg font-semibold text-lg text-white">
+                                        Daftar Sekarang
+                                    </button>
+                                </section>
+                            </div>
+                        )}
+
+                        {/* LOGIN PAGE */}
+                        {currentPage === 'login' && (
+                            <div className="max-w-md mx-auto py-20">
+                                <div className={`${cardClass} p-8 rounded-2xl border-2 fade-in`}>
+                                    <h1 className="text-3xl font-bold mb-6 text-center">Masuk ke Akun</h1>
+                                    <form onSubmit={handleLogin} className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Email</label>
+                                            <input type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} 
+                                                className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="contoh@email.com" required />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Password</label>
+                                            <div className="relative">
+                                                <input type={showPassword ? 'text' : 'password'} value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                                    className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="••••••••" required />
+                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3">
+                                                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className="text-sm">
+                                            <button type="button" onClick={() => setCurrentPage('forgot-password')} className="text-blue-600 hover:underline">Lupa password?</button>
+                                        </div>
+                                        <button type="submit" className="w-full gradient-btn py-3 rounded-lg font-semibold text-white transition-all">
+                                            Masuk
+                                        </button>
+                                        <p className="text-center text-sm">
+                                            Belum punya akun? <button type="button" onClick={() => setCurrentPage('register')} className="text-blue-600 hover:underline font-semibold">Daftar di sini</button>
+                                        </p>
+                                    </form>
+                                    <div className={`mt-6 p-3 rounded-lg ${isDarkMode ? 'bg-blue-900/30' : 'bg-blue-50'} border border-blue-600 text-sm`}>
+                                        <p className="font-semibold">📌 Demo Admin:</p>
+                                        <p>Email: admin@cuervo.com | Pass: admin123</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* REGISTER PAGE */}
+                        {currentPage === 'register' && (
+                            <div className="max-w-md mx-auto py-20">
+                                <div className={`${cardClass} p-8 rounded-2xl border-2 fade-in`}>
+                                    <h1 className="text-3xl font-bold mb-6 text-center">Daftar Akun Baru</h1>
+                                    <form onSubmit={handleRegister} className="space-y-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Nama Lengkap</label>
+                                            <input type="text" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                                                className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="John Doe" required />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Email</label>
+                                            <input type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                                className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="contoh@email.com" required />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Password</label>
+                                            <div className="relative">
+                                                <input type={showPassword ? 'text' : 'password'} value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                                    className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="••••••••" required />
+                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3">
+                                                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Konfirmasi Password</label>
+                                            <input type="password" value={formData.confirmPassword} onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+                                                className={`w-full p-3 border-2 rounded-lg ${inputClass}`} placeholder="••••••••" required />
+                                        </div>
+                                        <div className={`p-3 rounded-lg ${isDarkMode ? 'bg-yellow-900/30 border-yellow-700' : 'bg-yellow-50 border-yellow-300'} border text-sm`}>
+                                            <div className="flex gap-2">
+                                                <i className="fas fa-exclamation-triangle text-yellow-600 flex-shrink-0 mt-0.5"></i>
+                                                <p className={isDarkMode ? 'text-yellow-300' : 'text-yellow-800'}>Nomor virtual hanya untuk aktivitas legal sesuai kebijakan</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <input type="checkbox" id="agree" required className="w-4 h-4" />
+                                            <label htmlFor="agree" className="text-sm">Saya setuju dengan Syarat & Ketentuan</label>
+                                        </div>
+                                        <button type="submit" className="w-full gradient-btn py-3 rounded-lg font-semibold text-white transition-all">
+                                            Daftar
+                                        </button>
+                                        <p className="text-center text-sm">
+                                            Sudah punya akun? <button type="button" onClick={() => setCurrentPage('login')} className="text-blue-600 hover:underline font-semibold">Masuk di sini</button>
+                                        </p>
+                                    </form>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* USER DASHBOARD */}
+                        {currentPage === 'dashboard' && user && !isAdmin && (
+                            <div className="space-y-8 fade-in">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                    <h1 className="text-4xl font-bold">Dashboard Pengguna</h1>
+                                    <div className="flex gap-3 flex-wrap">
+                                        <button onClick={() => setCurrentPage('deposit')} className="gradient-btn px-6 py-3 rounded-lg font-semibold text-white">
+                                            <i className="fas fa-credit-card mr-2"></i>Deposit
+                                        </button>
+                                        <button onClick={() => setCurrentPage('products')} className={`px-6 py-3 rounded-lg font-semibold border-2 ${isDarkMode ? 'border-blue-600 text-blue-400 hover:bg-blue-600/20' : 'border-blue-600 text-blue-600 hover:bg-blue-50'} transition-all`}>
+                                            <i className="fas fa-shopping-cart mr-2"></i>Beli Nokos
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Balance Card */}
+                                <div className={`${cardClass} p-8 rounded-2xl border-2 ${isDarkMode ? 'bg-gradient-to-br from-blue-900/20 to-blue-800/20' : 'bg-gradient-to-br from-blue-50 to-blue-100'}`}>
+                                    <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>Saldo Anda</p>
+                                    <h2 className="text-4xl font-bold text-blue-600 mb-6">Rp{userBalance.toLocaleString('id-ID')}</h2>
+                                    <div className="grid grid-cols-3 gap-4">
+                                        <button onClick={() => setCurrentPage('deposit')} className="gradient-btn p-4 text-white rounded-lg font-semibold transition-all">+ Deposit</button>
+                                        <button onClick={() => setCurrentPage('products')} className={`p-4 ${isDarkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-200 hover:bg-gray-300'} rounded-lg font-semibold transition-all`}>🛒 Beli</button>
+                                        <button onClick={() => setCurrentPage('profile')} className={`p-4 ${isDarkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-200 hover:bg-gray-300'} rounded-lg font-semibold transition-all`}>👤 Profil</button>
+                                    </div>
+                                </div>
+
+                                {/* Stats */}
+                                <div className="grid md:grid-cols-3 gap-6">
+                                    {[
+                                        { label: 'Total Transaksi', value: transactions.length, icon: 'fa-chart-line' },
+                                        { label: 'Nomor Virtual', value: transactions.filter(t => t.type === 'Pembelian Nokos').length, icon: 'fa-mobile' },
+                                        { label: 'Total Pengeluaran', value: `Rp${Math.abs(transactions.reduce((a, t) => a + t.amount, 0)).toLocaleString('id-ID')}`, icon: 'fa-credit-card' }
+                                    ].map((stat, i) => (
+                                        <div key={i} className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>{stat.label}</p>
+                                                <div className="text-blue-600 text-xl"><i className={`fas ${stat.icon}`}></i></div>
+                                            </div>
+                                            <p className="text-2xl font-bold">{stat.value}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Recent Transactions */}
+                                <div className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                    <h3 className="text-xl font-bold mb-6">Riwayat Transaksi Terbaru</h3>
+                                    {transactions.length === 0 ? (
+                                        <p className={`text-center py-8 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Belum ada transaksi</p>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {transactions.slice(-5).reverse().map((trans) => (
+                                                <div key={trans.id} className={`flex items-center justify-between p-4 rounded-lg ${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
+                                                    <div className="flex-1">
+                                                        <p className="font-semibold">{trans.type}</p>
+                                                        <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{trans.date}</p>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <p className={`font-bold ${trans.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                            {trans.amount > 0 ? '+' : ''} Rp{Math.abs(trans.amount).toLocaleString('id-ID')}
+                                                        </p>
+                                                        <p className={`text-sm ${trans.status === 'Berhasil' ? 'text-green-600' : 'text-yellow-600'}`}>{trans.status}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* DEPOSIT PAGE */}
+                        {currentPage === 'deposit' && user && (
+                            <div className="max-w-2xl mx-auto py-12 fade-in">
+                                <div className={`${cardClass} p-8 rounded-2xl border-2`}>
+                                    <h1 className="text-3xl font-bold mb-8">💳 Deposit Saldo</h1>
+                                    
+                                    <form onSubmit={handleDeposit} className="space-y-6">
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Jumlah Deposit (Rp)</label>
+                                            <input type="number" name="amount" min="10000" step="1000" className={`w-full p-3 border-2 rounded-lg ${inputClass}`} 
+                                                placeholder="Minimal Rp10.000" required />
+                                            <p className={`text-sm mt-1 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Minimal deposit: Rp10.000</p>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-semibold mb-2">Metode Pembayaran</label>
+                                            <select name="method" className={`w-full p-3 border-2 rounded-lg ${inputClass}`} required>
+                                                <option>Pilih metode pembayaran</option>
+                                                <option>QRIS - Chat CS untuk detail</option>
+                                                <option>DANA - 088289600212</option>
+                                                <option>GoPay - 088289600212</option>
+                                                <option>Virtual Account</option>
+                                            </select>
+                                        </div>
+
+                                        <div className={`p-4 rounded-lg ${isDarkMode ? 'bg-blue-900/30 border-blue-700' : 'bg-blue-50 border-blue-300'} border text-sm`}>
+                                            <p>⏱️ <span className="font-semibold">Proses:</span> Saldo otomatis masuk setelah pembayaran berhasil dan dikonfirmasi CS</p>
+                                        </div>
+
+                                        <button type="submit" className="w-full gradient-btn py-3 rounded-lg font-semibold text-white transition-all">
+                                            Lanjutkan Deposit
+                                        </button>
+                                    </form>
+
+                                    {/* Deposit History */}
+                                    <div className="mt-12">
+                                        <h2 className="text-xl font-bold mb-6">Riwayat Deposit</h2>
+                                        {deposits.length === 0 ? (
+                                            <p className={`text-center py-8 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Belum ada deposit</p>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {deposits.map((dep) => (
+                                                    <div key={dep.id} className={`flex items-center justify-between p-4 rounded-lg ${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
+                                                        <div>
+                                                            <p className="font-semibold">{dep.method}</p>
+                                                            <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{dep.date}</p>
+                                                        </div>
+                                                        <div className="text-right">
+                                                            <p className="font-bold">Rp{dep.amount.toLocaleString('id-ID')}</p>
+                                                            <p className={`text-sm ${dep.status === 'Success' ? 'text-green-600' : 'text-yellow-600'}`}>{dep.status}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* PRODUCTS PAGE */}
+                        {currentPage === 'products' && user && (
+                            <div className="py-12 fade-in">
+                                <h1 className="text-4xl font-bold mb-12">🇮🇩 Daftar Produk Nokos</h1>
+                                <div className="grid md:grid-cols-3 gap-8">
+                                    {products.map((prod) => (
+                                        <div key={prod.id} className={`card-hover ${cardClass} rounded-2xl border-2 overflow-hidden`}>
+                                            <div className={`p-6 ${isDarkMode ? 'bg-gradient-to-br from-blue-900/30 to-blue-800/30' : 'bg-gradient-to-br from-blue-50 to-blue-100'}`}>
+                                                <h3 className="text-2xl font-bold mb-2">{prod.country}</h3>
+                                                <div className="flex items-baseline gap-2 mb-4">
+                                                    <span className="text-4xl font-bold text-blue-600">Rp{prod.price.toLocaleString('id-ID')}</span>
+                                                </div>
+                                                <div className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${prod.status === 'Aktif' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
+                                                    {prod.status === 'Aktif' ? '✓ Aktif' : '✗ Tidak Aktif'}
+                                                </div>
+                                            </div>
+                                            <div className="p-6 space-y-6">
+                                                <div className={`p-4 rounded-lg ${isDarkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
+                                                    <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-1`}>Stok Tersedia</p>
+                                                    <p className="text-2xl font-bold">{prod.stock}</p>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleBuyNokos(prod.id, prod.price)}
+                                                    disabled={userBalance < prod.price}
+                                                    className={`w-full py-3 rounded-lg font-semibold transition-all ${userBalance < prod.price ? 'bg-gray-400 cursor-not-allowed' : 'gradient-btn text-white'}`}
+                                                >
+                                                    {userBalance < prod.price ? '❌ Saldo Kurang' : '🛒 Beli Sekarang'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* PROFILE PAGE */}
+                        {currentPage === 'profile' && user && (
+                            <div className="max-w-2xl mx-auto py-12 fade-in">
+                                <div className={`${cardClass} p-8 rounded-2xl border-2`}>
+                                    <h1 className="text-3xl font-bold mb-8">👤 Profil Pengguna</h1>
+                                    <div className="space-y-6">
+                                        <div>
+                                            <label className={`block text-sm font-semibold ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-2`}>Nama Lengkap</label>
+                                            <p className="text-lg font-semibold">{user.name}</p>
+                                        </div>
+                                        <div>
+                                            <label className={`block text-sm font-semibold ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-2`}>Email</label>
+                                            <p className="text-lg font-semibold">{user.email}</p>
+                                        </div>
+                                        <div>
+                                            <label className={`block text-sm font-semibold ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mb-2`}>Saldo Saat Ini</label>
+                                            <p className="text-2xl font-bold text-blue-600">Rp{userBalance.toLocaleString('id-ID')}</p>
+                                        </div>
+                                        <button className={`px-6 py-3 rounded-lg font-semibold border-2 ${isDarkMode ? 'border-gray-700 hover:bg-gray-800' : 'border-gray-300 hover:bg-gray-100'} transition-all`}>
+                                            🔐 Ubah Password
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ADMIN DASHBOARD */}
+                        {currentPage === 'admin-dashboard' && isAdmin && (
+                            <div className="space-y-8 fade-in">
+                                <h1 className="text-4xl font-bold">⚙️ Dashboard Admin</h1>
+
+                                {/* Admin Stats */}
+                                <div className="grid md:grid-cols-4 gap-6">
+                                    {[
+                                        { label: 'Total Pengguna', value: allUsers.length, icon: 'fa-users' },
+                                        { label: 'Total Produk', value: products.length, icon: 'fa-box' },
+                                        { label: 'Total Deposit', value: `Rp${deposits.reduce((a, d) => a + d.amount, 0).toLocaleString('id-ID')}`, icon: 'fa-credit-card' },
+                                        { label: 'Total Transaksi', value: transactions.length, icon: 'fa-chart-line' }
+                                    ].map((stat, i) => (
+                                        <div key={i} className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'} >{stat.label}</p>
+                                                <div className="text-blue-600 text-xl"><i className={`fas ${stat.icon}`}></i></div>
+                                            </div>
+                                            <p className="text-2xl font-bold">{stat.value}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Admin Tabs */}
+                                <div className="flex flex-wrap gap-2 mb-6">
+                                    {['overview', 'users', 'products', 'deposits'].map((tab) => (
+                                        <button 
+                                            key={tab}
+                                            onClick={() => setCurrentAdminTab(tab)}
+                                            className={`px-6 py-2 rounded-lg font-semibold transition-all ${currentAdminTab === tab ? 'gradient-btn text-white' : isDarkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-200 hover:bg-gray-300'}`}
+                                        >
+                                            {tab === 'overview' ? 'Overview' : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {/* Users Management */}
+                                {currentAdminTab === 'users' && (
+                                    <div className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                        <h2 className="text-2xl font-bold mb-6">Manajemen Pengguna</h2>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-sm">
+                                                <thead>
+                                                    <tr className={`border-b-2 ${isDarkMode ? 'border-gray-800' : 'border-gray-200'}`}>
+                                                        <th className="text-left p-3 font-semibold">Nama</th>
+                                                        <th className="text-left p-3 font-semibold">Email</th>
+                                                        <th className="text-left p-3 font-semibold">Saldo</th>
+                                                        <th className="text-left p-3 font-semibold">Bergabung</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {allUsers.map((usr) => (
+                                                        <tr key={usr.id} className={`border-b-2 ${isDarkMode ? 'border-gray-800' : 'border-gray-200'}`}>
+                                                            <td className="p-3">{usr.name}</td>
+                                                            <td className="p-3">{usr.email}</td>
+                                                            <td className="p-3 font-semibold">Rp{usr.balance.toLocaleString('id-ID')}</td>
+                                                            <td className={`p-3 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{usr.joinDate}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {currentAdminTab === 'products' && (
+                                    <div className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                        <h2 className="text-2xl font-bold mb-6">Manajemen Produk</h2>
+                                        <div className="grid md:grid-cols-3 gap-6">
+                                            {products.map((prod) => (
+                                                <div key={prod.id} className={`${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'} p-4 rounded-lg`}>
+                                                    <p className="font-semibold mb-2">{prod.country}</p>
+                                                    <p className="text-sm mb-3">Harga: <span className="font-bold">Rp{prod.price.toLocaleString('id-ID')}</span></p>
+                                                    <p className="text-sm mb-3">Stok: <span className="font-bold">{prod.stock}</span></p>
+                                                    <div className="flex gap-2">
+                                                        <button className="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-all">✎ Edit</button>
+                                                        <button className="flex-1 px-3 py-2 text-sm bg-red-600 text-white rounded hover:bg-red-700 transition-all">🗑 Hapus</button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {currentAdminTab === 'overview' && (
+                                    <div className={`${cardClass} p-6 rounded-2xl border-2`}>
+                                        <h2 className="text-2xl font-bold mb-6">📊 Ringkasan Overview</h2>
+                                        <div className="grid md:grid-cols-2 gap-6">
+                                            <div className={`${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'} p-6 rounded-lg`}>
+                                                <p className="text-sm mb-2">Pengguna Aktif</p>
+                                                <p className="text-3xl font-bold text-blue-600">{allUsers.length}</p>
+                                            </div>
+                                            <div className={`${isDarkMode ? 'bg-gray-800' : 'bg-gray-50'} p-6 rounded-lg`}>
+                                                <p className="text-sm mb-2">Total Penjualan</p>
+                                                <p className="text-3xl font-bold text-green-600">Rp{transactions.reduce((a, t) => a + Math.abs(t.amount), 0).toLocaleString('id-ID')}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* HELP/FAQ PAGE */}
+                        {currentPage === 'help' && (
+                            <div className="max-w-3xl mx-auto py-12 space-y-8 fade-in">
+                                <h1 className="text-4xl font-bold">❓ Pusat Bantuan</h1>
+                                <div className="space-y-4">
+                                    {[
+                                        { q: 'Bagaimana cara membeli nomor virtual?', a: 'Daftar akun, deposit saldo minimal Rp10.000, kemudian pilih produk dan beli. Nomor akan langsung aktif.' },
+                                        { q: 'Berapa minimal deposit?', a: 'Minimal deposit adalah Rp10.000. Saldo akan otomatis masuk setelah pembayaran dikonfirmasi.' },
+                                        { q: 'Nomor virtual bisa digunakan untuk apa saja?', a: '⚠️ Nomor virtual hanya boleh digunakan untuk aktivitas yang LEGAL dan sesuai dengan kebijakan platform pihak ketiga. Penggunaan untuk aktivitas ilegal akan dikenai sanksi tegas.' },
+                                        { q: 'Bagaimana jika saldo saya tidak cukup?', a: 'Lakukan deposit terlebih dahulu melalui berbagai metode pembayaran: QRIS, DANA, GoPay, atau Virtual Account.' },
+                                        { q: 'Apakah ada biaya tersembunyi?', a: 'Tidak ada. Harga yang terlihat sudah final. Transparansi adalah prioritas kami.' },
+                                    ].map((faq, i) => (
+                                        <details key={i} className={`${cardClass} p-6 rounded-2xl border-2 group cursor-pointer`}>
+                                            <summary className="flex items-center justify-between font-semibold text-lg">
+                                                {faq.q}
+                                                <i className="fas fa-chevron-right group-open:rotate-90 transition-transform"></i>
+                                            </summary>
+                                            <p className={`mt-4 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>{faq.a}</p>
+                                        </details>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+
+                    {/* Floating WhatsApp Button */}
+                    <a 
+                        href="https://wa.me/6285133798206"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="fixed bottom-6 right-6 floating-btn bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-110 z-30 flex items-center gap-2"
+                    >
+                        <i className="fas fa-comments text-xl"></i>
+                        <span className="hidden sm:inline font-semibold">CS</span>
+                    </a>
+
+                    {/* Footer */}
+                    <footer className={`${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-gray-50 border-gray-200'} border-t mt-16`}>
+                        <div className="max-w-7xl mx-auto px-4 py-12">
+                            <div className="grid md:grid-cols-4 gap-8 mb-8">
+                                <div>
+                                    <h3 className="font-bold text-lg mb-4">🟦 CUERVO</h3>
+                                    <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Layanan nomor virtual Indonesia terpercaya dan aman.</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold mb-4">Produk</h4>
+                                    <ul className={`space-y-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                        <li className="hover:text-blue-600 cursor-pointer">Nomor Virtual</li>
+                                        <li className="hover:text-blue-600 cursor-pointer">Email Account</li>
+                                        <li className="hover:text-blue-600 cursor-pointer">Paket Premium</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold mb-4">Informasi</h4>
+                                    <ul className={`space-y-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                        <li className="hover:text-blue-600 cursor-pointer">Tentang Kami</li>
+                                        <li className="hover:text-blue-600 cursor-pointer">Blog</li>
+                                        <li className="hover:text-blue-600 cursor-pointer">Karir</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold mb-4">Kontak</h4>
+                                    <ul className={`space-y-2 text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                                        <li>📞 +62 851-3379-8206</li>
+                                        <li>💬 WhatsApp CS</li>
+                                        <li>📧 support@cuervo.com</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div className={`border-t-2 ${isDarkMode ? 'border-gray-800' : 'border-gray-200'} pt-8 grid md:grid-cols-3 gap-4 text-sm`}>
+                                <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>Syarat & Ketentuan</p>
+                                <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>Kebijakan Privasi</p>
+                                <p className={isDarkMode ? 'text-gray-400' : 'text-gray-600'}>© 2026 CUERVO. Hak Cipta Dilindungi.</p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<CuervoApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
